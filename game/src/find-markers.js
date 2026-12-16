@@ -2,8 +2,8 @@ import { PLATE_WIDTH, PLATE_HEIGHT } from './scene-art.js';
 import { paintOverlayTag } from './overlay-art.js';
 
 const MINT = '#a7ffe4';
-const DARK = '#122d37';
-const RING_RADIUS = 26;
+const BRASS = '#ffe4a7';
+const RING_RADIUS = 24;
 const TAU = Math.PI * 2;
 
 function circle(context, x, y, radius, fill, stroke, width = 1) {
@@ -21,32 +21,28 @@ function circle(context, x, y, radius, fill, stroke, width = 1) {
 }
 
 /** Paint the persistent dual-plate ring and its numbered check badge. */
-export function drawFindMarker(context, find) {
+export function drawFindMarker(context, find, latest) {
   const { x, y, number } = find;
-  circle(context, x, y, RING_RADIUS, '#17404418', DARK, 8.5);
-  circle(context, x, y, RING_RADIUS, null, MINT, 4.7);
-  const badgeX = x > PLATE_WIDTH - 48 ? x - 20 : x + 20;
-  const badgeY = y < 39 ? y + 19 : y - 20;
-  paintOverlayTag(context, badgeX, badgeY, 35, 17, `${number} ✓`, MINT, 12);
+  const color = latest ? MINT : BRASS;
+  context.save();
+  context.globalAlpha = latest ? 1 : .8;
+  const glass = context.createRadialGradient(x, y, 7, x, y, RING_RADIUS);
+  glass.addColorStop(0, '#dbffe900');
+  glass.addColorStop(1, latest ? '#b1ffe627' : '#ffe6af19');
+  circle(context, x, y, RING_RADIUS, glass, '#172329c9', 3.8);
+  circle(context, x, y, RING_RADIUS, null, color, latest ? 2.3 : 1.55);
+  const badgeX = x > PLATE_WIDTH - 38 ? x - 19 : x + 19;
+  const badgeY = y < 34 ? y + 18 : y - 18;
+  paintOverlayTag(context, badgeX, badgeY, 32, 15, `${number} ✓`, color, 11);
+  context.restore();
 }
 
 export function drawFindBurst(context, find, age) {
   if (!find || age - find.at >= .75) return;
   const t = Math.max(0, (age - find.at) / .75);
   context.save();
-  context.globalAlpha = (1 - t) * .94;
-  const radius = 28 + t * 23;
-  circle(context, find.x, find.y, radius, null, '#e4ffdc', 1.7);
-  for (let spark = 0; spark < 9; spark++) {
-    const a = spark * TAU / 9 + .18;
-    const length = 4 + (1 - t) * 7;
-    context.beginPath();
-    context.moveTo(find.x + Math.cos(a) * radius, find.y + Math.sin(a) * radius);
-    context.lineTo(find.x + Math.cos(a) * (radius + length), find.y + Math.sin(a) * (radius + length));
-    context.strokeStyle = spark % 3 ? MINT : '#ffe2a0';
-    context.lineWidth = 2;
-    context.stroke();
-  }
+  context.globalAlpha = (1 - t) * .76;
+  circle(context, find.x, find.y, 26 + t * 23, null, '#e4ffdc', 1.8);
   context.restore();
 }
 

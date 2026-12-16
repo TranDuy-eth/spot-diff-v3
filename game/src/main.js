@@ -5,6 +5,8 @@ import { createHuntHud } from './hud.js';
 import { bindInspectionInput, createInspectionCursor } from './input.js';
 import { createSoundPalette } from './sound.js';
 import { readHuntQuery, rehearseCaptureState } from './capture-state.js';
+import { fireAfterimageShutter } from './afterimage-shutter.js';
+import { LOUPE_LENSES } from './loupe.js';
 
 /** Load an illustrated case, route player actions, and synchronize the two plates. */
 function startAfterimage() {
@@ -22,6 +24,16 @@ function startAfterimage() {
     inspect,
     hint,
     zoom,
+    lens: () => {
+      if (query.capture) return;
+      cursor.lens = (cursor.lens + 1) % LOUPE_LENSES.length;
+      cursor.zoom = true;
+    },
+    shutter: () => {
+      if (query.capture) return;
+      sound.unlock();
+      if (fireAfterimageShutter(hunt)) sound.play('shutter');
+    },
     mute,
     restart: () => load(worldIndex, setIndex),
     chooseSet: index => { if (index !== setIndex) load(worldIndex, index); },

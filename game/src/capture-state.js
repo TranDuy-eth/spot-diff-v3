@@ -1,5 +1,6 @@
 import { inspectPlate, requestSearchHint } from './gameplay.js';
 import { PLATE_WIDTH, PLATE_HEIGHT } from './scene-art.js';
+import { LOUPE_LENSES } from './loupe.js';
 
 function boundedNumber(parameters, key, min, max, fallback, round = true) {
   const raw = parameters.get(key);
@@ -49,6 +50,7 @@ export function rehearseCaptureState(hunt, cursor, parameters) {
   hunt.time = boundedNumber(parameters, 'time', 0, hunt.duration, hunt.time, false);
   if (hunt.time === 0 && hunt.phase !== 'cleared') hunt.phase = 'expired';
   cursor.zoom = parameters.get('loupe') === '1';
+  cursor.lens = boundedNumber(parameters, 'lens', 0, LOUPE_LENSES.length - 1, 0);
   cursor.side = side;
   cursor.point.x = boundedNumber(parameters, 'x', 0, PLATE_WIDTH, 470);
   cursor.point.y = boundedNumber(parameters, 'y', 0, PLATE_HEIGHT, 300);

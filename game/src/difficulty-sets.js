@@ -14,8 +14,13 @@ export const DIFFERENCE_FAMILIES = {
   camouflage: 'Camouflage',
 };
 
-export function authorDifference(id, x, y, family, detail, radius = 19) {
+function authorDifference(id, x, y, family, detail, radius = 19) {
   return { id, x, y, family, detail, radius, label: DIFFERENCE_FAMILIES[family] };
+}
+
+/** Read each clue as [id, x, y, family, detail, radius]. */
+export function authorDifferences(clues) {
+  return clues.map(clue => authorDifference(...clue));
 }
 
 export function selectSetDifferences(world, setIndex) {

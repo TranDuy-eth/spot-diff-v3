@@ -37,6 +37,11 @@ export function createSoundPalette() {
     } else if (cue === 'hint') {
       note({ frequency: 698, offset: .015, duration: .24 });
       note({ frequency: 1047, offset: .14, duration: .32, volume: .055 });
+    } else if (cue === 'shutter') {
+      audio?.resume().then(() => {
+        note({ frequency: 190, glide: 65, duration: .045, type: 'square', volume: .036 });
+        note({ frequency: 520, glide: 160, offset: .048, duration: .036, volume: .057 });
+      }).catch(() => {});
     } else if (cue === 'tick') {
       note({ frequency: 493, duration: .075, type: 'triangle', volume: .045 });
     } else if (cue === 'clear') {

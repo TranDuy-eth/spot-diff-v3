@@ -36,7 +36,9 @@
       </div>
       <div class="tools" aria-label="Inspection tools">
         <button id="hint" title="Reveal a search quadrant (H)"><kbd>H</kbd> Hint <b id="charges">3</b></button>
-        <button id="zoom" title="Toggle synchronized magnification (Z)" aria-pressed="false"><kbd>Z</kbd> Loupe <b>2.2×</b></button>
+        <button id="zoom" title="Toggle optical twin loupe (Z)" aria-pressed="false"><kbd>Z</kbd> Loupe <b>2.5×</b></button>
+        <button id="lens" title="Cycle optical lenses (X)"><kbd>X</kbd> <span id="lens-name">Daylight</span></button>
+        <button id="shutter" title="Afterimage Shutter (F): briefly register both exposures"><kbd>F</kbd> Shutter <b id="exposures">3</b></button>
       </div>
     </section>
 
@@ -56,6 +58,11 @@
       <p id="dispatch-message" role="status" aria-live="polite">Inspect a difference on either plate to start.</p>
       <button id="next" hidden>Next set →</button>
     </div>
+
+    <section class="ledger" aria-labelledby="ledger-title">
+      <h3 id="ledger-title">Anomaly ledger <small>FOUND / TOTAL</small></h3>
+      <ul id="ledger-families"></ul>
+    </section>
 
     <section class="selectors" aria-label="Case and set selection">
       <nav aria-label="Choose a world"><h3>CASE FILES <span>1–8</span></h3><div id="case-buttons"></div></nav>

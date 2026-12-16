@@ -8,7 +8,7 @@ const DIRECTIONS = {
 };
 
 export function createInspectionCursor() {
-  return { point: { x: 300, y: 225 }, side: 1, keyboard: false, zoom: false, heldZoom: false };
+  return { point: { x: 300, y: 225 }, side: 1, lens: 0, keyboard: false, zoom: false, heldZoom: false };
 }
 
 /** Keep pointer, keyboard, and hold-to-magnify input in the same plate coordinates. */
@@ -57,6 +57,7 @@ export function bindInspectionInput(plates, cursor, actions) {
     if ((code === 'Space' || code === 'Enter') && (document.activeElement?.matches('button'))) return;
     const commands = {
       Space: actions.inspect, Enter: actions.inspect, KeyH: actions.hint, KeyZ: actions.zoom,
+      KeyX: actions.lens, KeyF: actions.shutter,
       KeyM: actions.mute, KeyR: actions.restart, Tab: () => actions.cycleSet(event.shiftKey ? -1 : 1),
       KeyQ: () => { cursor.side = 1 - cursor.side; cursor.keyboard = true; },
     };

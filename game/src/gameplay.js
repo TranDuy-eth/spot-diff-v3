@@ -1,4 +1,6 @@
 import { DIFFICULTY_SETS, selectSetDifferences } from './difficulty-sets.js';
+import { createAfterimageShutter } from './afterimage-shutter.js';
+import { caseVerdict, talliedAnomalies } from './anomaly-ledger.js';
 
 export const MISS_SECONDS = 4;
 export const STARTING_HINTS = 3;
@@ -18,6 +20,7 @@ export function createHunt(world, setIndex) {
     miss: null,
     hint: null,
     hints: STARTING_HINTS,
+    shutter: createAfterimageShutter(),
     streak: 0,
     score: 0,
     clearBonus: 0,
@@ -65,6 +68,7 @@ export function inspectPlate(hunt, point, side) {
     hunt.phase = 'cleared';
     hunt.clearBonus = Math.ceil(hunt.time) * 10;
     hunt.score += hunt.clearBonus;
+    hunt.verdict = caseVerdict(talliedAnomalies(hunt.differences, hunt.found));
   }
   return { type: hunt.phase === 'cleared' ? 'clear' : 'find', find, earnedHint };
 }
@@ -72,7 +76,8 @@ export function inspectPlate(hunt, point, side) {
 export function requestSearchHint(hunt) {
   if (!hunt.hints || hunt.phase === 'cleared' || hunt.phase === 'expired') return false;
   if (hunt.hint && hunt.age - hunt.hint.at < HINT_DURATION) return false;
-  const target = hunt.differences.find(difference => !hunt.found.has(difference.id));
+  const remaining = hunt.differences.filter(difference => !hunt.found.has(difference.id));
+  const target = remaining.find(difference => difference.family === 'count') ?? remaining[0];
   if (!target) return false;
   hunt.hints--;
   hunt.hint = { target, at: hunt.age };

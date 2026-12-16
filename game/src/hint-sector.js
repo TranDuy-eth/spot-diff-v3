@@ -21,8 +21,8 @@ export function drawHintSector(context, hint, age) {
   context.save();
   context.globalAlpha = fade;
   const wash = context.createLinearGradient(farX, farY, PLATE_WIDTH / 2, PLATE_HEIGHT / 2);
-  wash.addColorStop(0, '#fbae385b');
-  wash.addColorStop(1, '#ffda782b');
+  wash.addColorStop(0, '#fbae3841');
+  wash.addColorStop(1, '#ffda7819');
   context.fillStyle = wash;
   context.fillRect(x, y, width, height);
   context.strokeStyle = '#ffda86';

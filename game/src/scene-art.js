@@ -47,6 +47,15 @@ export function createSceneBrush(ctx) {
   }
   function poly(pairs, fill, stroke, weight = 2) { points(pairs, fill, stroke, weight, true); }
   function line(pairs, stroke, weight = 2) { points(pairs, null, stroke, weight, false); }
+  function repeat(count, draw) {
+    for (let index = 0; index < count; index++) draw(index);
+  }
+  function backdrop(fill) {
+    rect(0, 0, PLATE_WIDTH, PLATE_HEIGHT, fill);
+  }
+  function outline(shape, stroke, weight) {
+    path(shape, null, stroke, weight);
+  }
   function gradient(x1, y1, x2, y2, ...colors) {
     return withStops(ctx.createLinearGradient(x1, y1, x2, y2), colors);
   }
@@ -78,19 +87,70 @@ export function createSceneBrush(ctx) {
     draw();
     ctx.restore();
   }
-  return { ctx, path, rect, ellipse, poly, line, gradient, glow, text, at, clipped };
+  return { ctx, path, rect, ellipse, poly, line, gradient, glow, text, at, clipped, repeat, backdrop, outline };
 }
 
-export function paintPaperTooth(brush, seed, darkness = .17) {
+function paintPaperTooth(brush, seed) {
   const { ctx, rect, glow } = brush;
   const random = seededBrush(seed);
-  rect(0, 0, 600, 450, glow(300, 207, 399, '#030e1500', '#030e1500', `rgba(8,15,24,${darkness})`));
-  for (let dot = 0; dot < 8000; dot++) {
+  rect(0, 0, 600, 450, glow(300, 210, 375, '#0b182500', '#0b182500', '#0b182562'));
+  for (let dot = 0; dot < 9700; dot++) {
     const x = random() * 600;
     const y = random() * 450;
-    ctx.fillStyle = dot % 2 ? '#fff1cf16' : '#14212a25';
+    ctx.fillStyle = dot % 2 ? '#fff1cf17' : '#14212a20';
     ctx.fillRect(x, y, .6 + random() * 1.8, .5 + random() * 1.2);
   }
+}
+
+export function paintLightPool(brush, x, y, width, height, color) {
+  const { ctx, ellipse, glow } = brush;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.translate(x, y);
+  ctx.scale(1, height / width);
+  ellipse(0, 0, width, width, glow(0, 0, width, color, color.slice(0, 7) + '24', color.slice(0, 7) + '00'));
+  ctx.restore();
+}
+
+export function paintLightShaft(brush, [x, y, endX, endY, spread], tint) {
+  const { ctx, poly, gradient } = brush;
+  const clear = tint.slice(0, 7) + '00';
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  for (const offset of [0, 14, -14]) {
+    poly([x - 8, y, x + 8, y, endX + spread + offset, endY, endX - spread + offset, endY],
+      gradient(x, y, endX, endY, tint, clear));
+  }
+  ctx.restore();
+}
+
+export function paintContactShadow(brush, x, y, width, height) {
+  const { ctx, ellipse, glow } = brush;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, height / width);
+  ellipse(0, 0, width, width, glow(0, 0, width, '#111925c9', '#14192568', '#15192500'));
+  ctx.restore();
+}
+
+export function paintPlateAtmosphere(brush, world, texture) {
+  const { pools, shaft } = world.lighting;
+  if (shaft) paintLightShaft(brush, shaft[0], shaft[1]);
+  for (const pool of pools) paintLightPool(brush, ...pool);
+  if (texture) paintPaperTooth(brush, world.seed);
+}
+
+/** Broken glints spread across a damp or lacquered surface. */
+export function paintReflectedLight(brush, seed, x, y, width, height, color) {
+  const random = seededBrush(seed);
+  paintLightPool(brush, x, y, width, height, color);
+  brush.repeat(34, index => {
+    const depth = random() - .5;
+    const left = x + (random() - .5) * width * 1.5;
+    const top = y + depth * height * 1.65;
+    const length = (1 + random() * 21) * (1 - Math.abs(depth));
+    brush.line([left, top, left + length, top - .7], color, index % 4 ? .7 : 1.5);
+  });
 }
 
 export function paintBrickwork(brush, { top, bottom, width, height, seed, fill, mortar, offset = 0 }) {
@@ -168,10 +228,10 @@ export function paintFoliage(brush, x, y, size, colors, seed, alteredLeaf = null
 export function paintLantern(brush, x, y, size, flame = '#ffe8a4', metal = '#684534') {
   const { at, rect, ellipse, poly, line, glow } = brush;
   at(x, y, () => {
-    ellipse(0, 1, 39, 39, glow(0, 1, 39, '#ffcc6959', '#ffad311a', '#ff963100'));
+    paintLightPool(brush, 0, 3, 65, 72, '#ffc46f7a');
     ellipse(0, -17, 4, 5, null, '#332a31', 2);
     poly([-12,-10, -6,-16, 6,-16, 12,-10], metal, INK);
-    rect(-10, -9, 20, 22, flame, metal, 2, 3);
+    rect(-10, -9, 20, 22, brush.gradient(0, -10, 0, 13, '#fbab65', flame, '#fff1bd'), metal, 1.5, 3);
     poly([-4,9, -3,1, 1,-5, 5,4, 4,9], '#fff7d1');
     line([-6, -9, -6, 11, 6, 11, 6, -9], '#9b563c', 1);
     rect(-13, 12, 26, 4, metal, INK, 1, 2);
@@ -204,7 +264,86 @@ export function paintPuddle(brush, x, y, rx, ry, color, reflection, flip = false
   });
 }
 
-export function paintPropShadow(brush, x, y, length, direction = 1, tint = '#13223084') {
+export function paintPropShadow(brush, x, y, length, tint = '#13223084') {
   const { path } = brush;
-  path(`M ${x - 9} ${y - 3} Q ${x + direction * length * .58} ${y - 3} ${x + direction * length} ${y + 8} Q ${x + direction * length * .58} ${y + 13} ${x - 8} ${y + 5} Z`, tint);
+  path(`M ${x - 9} ${y - 3} Q ${x + length * .58} ${y - 3} ${x + length} ${y + 8} Q ${x + length * .58} ${y + 13} ${x - 8} ${y + 5} Z`, tint);
+}
+
+/** Scatter rain, scratches or surface glints across a bounded region. */
+export function paintScatteredStrokes(brush, random, count, [x, y, width, height], [dx, dy, variation = 0], tint, weight = 1) {
+  brush.repeat(count, () => {
+    const left = x + random() * width;
+    const top = y + random() * height;
+    const length = dx + (variation ? random() * variation : 0);
+    brush.line([left, top, left + length, top + dy], tint, weight);
+  });
+}
+
+export function paintDistantPines(brush, random, count, [x, y, width, height], [base, span], colors) {
+  brush.repeat(count, index => {
+    const trunk = x + random() * width;
+    const ground = y + random() * height;
+    const crown = base + random() * span;
+    brush.poly([trunk, ground - crown, trunk - 3, ground - 4, trunk - 6, ground,
+      trunk + 6, ground, trunk + 2, ground - 5], colors[index % colors.length]);
+  });
+}
+
+export function paintSkyline(brush, seed, top, bottom, colors, lamps, count = 26) {
+  const random = seededBrush(seed);
+  brush.repeat(count, index => {
+    const x = index * 25 - 9;
+    const y = top + random() * 62;
+    const width = 17 + random() * 23;
+    const color = colors[index % colors.length];
+    brush.rect(x, y, width, bottom - y, color);
+    if (index % 4 === 0) brush.ellipse(x + width / 2, y, width / 2, 10, color);
+    for (let floor = y + 10; floor < bottom - 5; floor += 9) {
+      for (let window = x + 4; window < x + width - 4; window += 8) {
+        if (random() > .46) brush.rect(window, floor, 2.5, 4, lamps);
+      }
+    }
+  });
+}
+
+export function paintPaneling(brush, bottom, spacing, light, dark, motif) {
+  for (let x = 0; x < PLATE_WIDTH; x += spacing) {
+    brush.line([x, 0, x, bottom], dark, 1.5);
+    brush.line([x + 3, 0, x + 3, bottom], light, .8);
+    if (motif) {
+      for (let y = (x % 2) * 18; y < bottom; y += 38) {
+        brush.poly([x + 5, y, x + 9, y + 5, x + 5, y + 11, x + 1, y + 5], null, motif, .9);
+      }
+    }
+  }
+}
+
+export function paintParallelLines(brush, count, [x, y, dx, dy], [stepX, stepY], tint, weight = 1) {
+  brush.repeat(count, index => {
+    const left = x + stepX * index;
+    const top = y + stepY * index;
+    brush.line([left, top, left + dx, top + dy], tint, weight);
+  });
+}
+
+export function paintTabletop(brush, corners, [leftFoot, rightFoot], [face, top, edge, gleam]) {
+  const [x, y] = corners;
+  const [endX, endY] = corners.slice(-2);
+  brush.poly([...corners, endX - 10, rightFoot, x + 7, leftFoot], face, edge, 2.8);
+  brush.poly(corners, top, edge, 1.2);
+  brush.line([x + 7, y + 7, endX - 9, endY + 8], gleam, 1.9);
+}
+
+/** Each cup retains its own shape, glaze and location in plate coordinates. */
+export function paintMug(brush, x, y, width, height, [body, rim, band, ink], doubleBand = false) {
+  const { at, ellipse, path, outline, gradient } = brush;
+  at(x, y, () => {
+    path(`M${width * .85} 3 q22 -9 18 5 q-2 9 -18 9`, null, ink, 3.5);
+    const edge = gradient(-width, 0, width, height, body, body, ink);
+    path(`M${-width} 0 H${width} L${width * .92} ${height - 4} Q0 ${height + 6} ${-width * .92} ${height - 4}Z`, edge, ink, 2);
+    ellipse(0, 0, width, width / 3, ink, rim, 1.5);
+    const stripe = row => outline(`M${-width + 1} ${row} Q0 ${row + 8} ${width - 1} ${row - 1}`, band, doubleBand ? 2 : 3);
+    stripe(height * .48);
+    if (doubleBand) stripe(height * .65);
+  });
 }
