@@ -1,19 +1,75 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Block Dodger</title>
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #11141b; }
-  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-  /* Read aloud, never shown: the status line screen readers announce. */
-  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Afterimage · Spot the difference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<canvas id="game" aria-label="Block Dodger: move the paddle left and right to dodge falling blocks and catch coins"></canvas>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+  <main class="desk" id="desk">
+    <header class="masthead">
+      <div class="brand">
+        <span class="emblem" aria-hidden="true"><i></i><b></b></span>
+        <div><p class="brand-caption">SPOT THE DIFFERENCE</p><h1>Afterimage<span>.</span></h1></div>
+      </div>
+      <section class="hunt-count" aria-label="Hunt progress">
+        <div class="remaining"><strong id="remaining">10</strong> REMAINING</div>
+        <div class="found-readout"><strong id="found">FOUND 0 / 10</strong><div id="tally" class="tally" aria-hidden="true"></div></div>
+      </section>
+      <section class="metrics" aria-label="Score and time">
+        <div class="score"><span class="overline">SCORE</span><strong id="score">0000</strong><span id="streak" class="streak">×1 STREAK</span></div>
+        <div class="timer">
+          <div class="clock"><span class="overline">TIME LEFT</span><strong id="time">2:00</strong></div>
+          <canvas id="dial" width="64" height="64" aria-hidden="true"></canvas>
+        </div>
+      </section>
+    </header>
+
+    <section class="briefing" aria-labelledby="world-name">
+      <div class="case-title">
+        <span class="case-id" id="case-id">CASE 01</span>
+        <h2 id="world-name">The Storm Kitchen</h2>
+        <p id="world-location">Lantern Point · 23:48</p>
+      </div>
+      <div class="tools" aria-label="Inspection tools">
+        <button id="hint" title="Reveal a search quadrant (H)"><kbd>H</kbd> Hint <b id="charges">3</b></button>
+        <button id="zoom" title="Toggle synchronized magnification (Z)" aria-pressed="false"><kbd>Z</kbd> Loupe <b>2.2×</b></button>
+      </div>
+    </section>
+
+    <section class="plates" aria-label="Compare the illustrated plates">
+      <figure class="plate" data-side="0" tabindex="0">
+        <figcaption><span class="plate-code">A</span><strong>ORIGINAL</strong></figcaption>
+        <div class="viewport"><canvas class="art" width="600" height="450" aria-hidden="true"></canvas><canvas class="effects" width="600" height="450" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
+      </figure>
+      <figure class="plate" data-side="1" tabindex="0">
+        <figcaption><span class="plate-code">B</span><strong>ALTERED</strong></figcaption>
+        <div class="viewport"><canvas class="art" width="600" height="450" aria-hidden="true"></canvas><canvas class="effects" width="600" height="450" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
+      </figure>
+    </section>
+
+    <div class="dispatch">
+      <span id="dispatch-label">FIELD NOTE</span>
+      <p id="dispatch-message" role="status" aria-live="polite">Inspect a difference on either plate to start.</p>
+      <button id="next" hidden>Next set →</button>
+    </div>
+
+    <section class="selectors" aria-label="Case and set selection">
+      <nav aria-label="Choose a world"><h3>CASE FILES <span>1–8</span></h3><div id="case-buttons"></div></nav>
+      <nav aria-label="Choose a difficulty set"><h3>DIFFICULTY SET <span>TAB</span></h3><div id="set-buttons"></div></nav>
+    </section>
+
+    <footer class="controls" aria-label="Controls">
+      <span><kbd>WASD</kbd> or <kbd>↑ ↓ ← →</kbd> Move</span>
+      <span><kbd>SPACE</kbd> / <kbd>ENTER</kbd> Inspect</span>
+      <span><kbd>Q</kbd> Swap plate</span>
+      <span><kbd>R</kbd> Restart</span>
+      <button id="mute" aria-pressed="false"><kbd>M</kbd> Sound on</button>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,53 +1,93 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+import { PLATE_WIDTH, PLATE_HEIGHT } from './scene-art.js';
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+const DIRECTIONS = {
+  ArrowUp: [0, -1], KeyW: [0, -1],
+  ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0],
+  ArrowRight: [1, 0], KeyD: [1, 0],
+};
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
+export function createInspectionCursor() {
+  return { point: { x: 300, y: 225 }, side: 1, keyboard: false, zoom: false, heldZoom: false };
+}
 
-export function createInput(target) {
-  let left = false;
-  let right = false;
-  let actions = 0;
+/** Keep pointer, keyboard, and hold-to-magnify input in the same plate coordinates. */
+export function bindInspectionInput(plates, cursor, actions) {
+  const heldKeys = new Set();
 
-  window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
-    event.preventDefault();
+  function movePointer(event, viewport, side) {
+    const bounds = viewport.getBoundingClientRect();
+    cursor.point.x = Math.max(0, Math.min(PLATE_WIDTH, (event.clientX - bounds.left) * PLATE_WIDTH / bounds.width));
+    cursor.point.y = Math.max(0, Math.min(PLATE_HEIGHT, (event.clientY - bounds.top) * PLATE_HEIGHT / bounds.height));
+    cursor.side = side;
+    cursor.keyboard = false;
+  }
+
+  plates.forEach((plate, side) => {
+    const viewport = plate.querySelector('.viewport');
+    plate.addEventListener('focus', () => { cursor.side = side; });
+    viewport.addEventListener('pointermove', event => movePointer(event, viewport, side));
+    viewport.addEventListener('pointerdown', event => {
+      if (event.button !== 0 && event.button !== 2) return;
+      event.preventDefault();
+      actions.unlock();
+      movePointer(event, viewport, side);
+      if (event.button === 2) {
+        cursor.heldZoom = true;
+      } else {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        actions.inspect();
+      }
+    });
+    viewport.addEventListener('contextmenu', event => event.preventDefault());
   });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
+  window.addEventListener('pointerup', event => {
+    if (event.button === 2) cursor.heldZoom = false;
   });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
+  window.addEventListener('pointercancel', () => { cursor.heldZoom = false; });
   window.addEventListener('blur', () => {
-    left = false;
-    right = false;
+    heldKeys.clear();
+    cursor.heldZoom = false;
   });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
+  window.addEventListener('keyup', event => heldKeys.delete(event.code));
+  window.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    const { code } = event;
+    const worldKey = /^(?:Digit|Numpad)([1-8])$/.exec(code);
+    if ((code === 'Space' || code === 'Enter') && (document.activeElement?.matches('button'))) return;
+    const commands = {
+      Space: actions.inspect, Enter: actions.inspect, KeyH: actions.hint, KeyZ: actions.zoom,
+      KeyM: actions.mute, KeyR: actions.restart, Tab: () => actions.cycleSet(event.shiftKey ? -1 : 1),
+      KeyQ: () => { cursor.side = 1 - cursor.side; cursor.keyboard = true; },
+    };
+    if (!DIRECTIONS[code] && !commands[code] && !worldKey) return;
+    event.preventDefault();
+    actions.unlock();
+    if (DIRECTIONS[code]) {
+      if (document.activeElement?.matches('button')) document.activeElement.blur();
+      heldKeys.add(code);
+      cursor.keyboard = true;
+      if (!event.repeat) moveReticle(.04);
+    } else if (!event.repeat) {
+      if (worldKey) actions.chooseWorld(Number(worldKey[1]) - 1);
+      else commands[code]();
+    }
   });
 
-  return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
-    },
-  };
+  function moveReticle(delta) {
+    let x = 0;
+    let y = 0;
+    for (const code of heldKeys) {
+      const [dx, dy] = DIRECTIONS[code];
+      x += dx;
+      y += dy;
+    }
+    const distance = Math.hypot(x, y);
+    if (!distance) return;
+    const speed = cursor.zoom ? 117 : 220;
+    cursor.point.x = Math.max(6, Math.min(PLATE_WIDTH - 6, cursor.point.x + x / distance * speed * delta));
+    cursor.point.y = Math.max(6, Math.min(PLATE_HEIGHT - 6, cursor.point.y + y / distance * speed * delta));
+    cursor.keyboard = true;
+  }
+  return moveReticle;
 }
