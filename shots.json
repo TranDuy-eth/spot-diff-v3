@@ -1,6 +1,6 @@
 [
-  { "name": "1-storm-kitchen-loupe.jpg", "query": "?world=1&set=1&found=4&order=4,2,9,5&loupe=1&lens=1&x=470&y=298&label=1&time=88&shot=1" },
-  { "name": "2-moon-bazaar-hint.jpg", "query": "?world=2&set=2&found=5&hint=1&time=63&shot=1" },
-  { "name": "3-aurora-observatory-miss.jpg", "query": "?world=3&set=3&found=8&order=1,2,5,6,7,8,10,14&miss=1&mx=350&my=106&time=39&shot=1" },
-  { "name": "4-rain-teahouse-countdown.jpg", "query": "?world=4&set=3&found=10&order=1,2,3,4,5,6,7,8,11,12&time=11&shot=1" }
+  { "name": "1-cloud-library-loupe.jpg", "query": "?world=7&set=1&found=4&order=2,4,9,13&loupe=1&lens=0&x=450&y=267&label=1&time=88&shot=1" },
+  { "name": "2-storm-kitchen-hint.jpg", "query": "?world=1&set=2&found=5&hint=1&time=71&shot=1" },
+  { "name": "3-moon-bazaar-miss.jpg", "query": "?world=2&set=3&found=8&miss=1&mx=312&my=188&time=42&shot=1" },
+  { "name": "4-copper-clockworks-countdown.jpg", "query": "?world=5&set=3&found=11&time=11&shot=1" }
 ]

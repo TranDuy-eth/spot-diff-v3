@@ -25,7 +25,7 @@ export function drawAfterimageShutter(context, opposite, hunt, reducedMotion) {
   const t = (hunt.age - hunt.shutter.firedAt) / SHUTTER_DURATION;
   context.save();
   context.globalAlpha = reducedMotion ? .72 : Math.min(1, (1 - t) * 3.4, t * 28);
-  context.drawImage(opposite, 0, 0);
+  context.drawImage(opposite, 0, 0, PLATE_WIDTH, PLATE_HEIGHT);
   if (!reducedMotion) {
     const blade = Math.max(0, 1 - t * 8);
     context.globalAlpha = blade * .25;

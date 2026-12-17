@@ -13,16 +13,16 @@
     <header class="masthead">
       <div class="brand">
         <span class="emblem" aria-hidden="true"><i></i><b></b></span>
-        <div><p class="brand-caption">SPOT THE DIFFERENCE</p><h1>Afterimage<span>.</span></h1></div>
+        <div><p class="brand-caption">Spot the difference</p><h1>Afterimage<span>.</span></h1></div>
       </div>
       <section class="hunt-count" aria-label="Hunt progress">
-        <div class="remaining"><strong id="remaining">10</strong> REMAINING</div>
-        <div class="found-readout"><strong id="found">FOUND 0 / 10</strong><div id="tally" class="tally" aria-hidden="true"></div></div>
+        <div class="remaining"><strong id="remaining">10</strong> Remaining</div>
+        <div class="found-readout"><strong id="found">Found 0 / 10</strong><div id="tally" class="tally" aria-hidden="true"></div></div>
       </section>
       <section class="metrics" aria-label="Score and time">
-        <div class="score"><span class="overline">SCORE</span><strong id="score">0000</strong><span id="streak" class="streak">×1 STREAK</span></div>
+        <div class="score"><span class="overline">Score</span><strong id="score">0000</strong><span id="streak" class="streak">×1 Streak</span></div>
         <div class="timer">
-          <div class="clock"><span class="overline">TIME LEFT</span><strong id="time">2:00</strong></div>
+          <div class="clock"><span class="overline">Time left</span><strong id="time">2:00</strong></div>
           <canvas id="dial" width="64" height="64" aria-hidden="true"></canvas>
         </div>
       </section>
@@ -44,29 +44,29 @@
 
     <section class="plates" aria-label="Compare the illustrated plates">
       <figure class="plate" data-side="0" tabindex="0">
-        <figcaption><span class="plate-code">A</span><strong>ORIGINAL</strong></figcaption>
-        <div class="viewport"><canvas class="art" width="600" height="450" aria-hidden="true"></canvas><canvas class="effects" width="600" height="450" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
+        <figcaption><span class="plate-code">A</span><strong>Original plate</strong></figcaption>
+        <div class="viewport"><canvas class="art" width="1500" height="1125" aria-hidden="true"></canvas><canvas class="effects" width="1200" height="900" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
       </figure>
       <figure class="plate" data-side="1" tabindex="0">
-        <figcaption><span class="plate-code">B</span><strong>ALTERED</strong></figcaption>
-        <div class="viewport"><canvas class="art" width="600" height="450" aria-hidden="true"></canvas><canvas class="effects" width="600" height="450" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
+        <figcaption><span class="plate-code">B</span><strong>Altered plate</strong></figcaption>
+        <div class="viewport"><canvas class="art" width="1500" height="1125" aria-hidden="true"></canvas><canvas class="effects" width="1200" height="900" aria-hidden="true"></canvas><span class="brackets" aria-hidden="true"></span></div>
       </figure>
     </section>
 
     <div class="dispatch">
-      <span id="dispatch-label">FIELD NOTE</span>
+      <span id="dispatch-label">Field note</span>
       <p id="dispatch-message" role="status" aria-live="polite">Inspect a difference on either plate to start.</p>
       <button id="next" hidden>Next set →</button>
     </div>
 
     <section class="ledger" aria-labelledby="ledger-title">
-      <h3 id="ledger-title">Anomaly ledger <small>FOUND / TOTAL</small></h3>
+      <h3 id="ledger-title">Anomaly ledger <small>Found / Total</small></h3>
       <ul id="ledger-families"></ul>
     </section>
 
     <section class="selectors" aria-label="Case and set selection">
-      <nav aria-label="Choose a world"><h3>CASE FILES <span>1–8</span></h3><div id="case-buttons"></div></nav>
-      <nav aria-label="Choose a difficulty set"><h3>DIFFICULTY SET <span>TAB</span></h3><div id="set-buttons"></div></nav>
+      <nav aria-label="Choose a world"><h3>Case files <span>1–8</span></h3><div id="case-buttons"></div></nav>
+      <nav aria-label="Choose a difficulty set"><h3>Difficulty set <span>TAB</span></h3><div id="set-buttons"></div></nav>
     </section>
 
     <footer class="controls" aria-label="Controls">

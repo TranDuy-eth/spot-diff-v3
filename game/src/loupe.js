@@ -6,7 +6,7 @@ export const LOUPE_LENSES = [
   { name: 'Amber Raking', filter: 'contrast(1.22) sepia(.36) saturate(1.12)', tint: '#ffb55a29' },
   { name: 'Afterimage Cyan', filter: 'grayscale(.68) contrast(1.38)', tint: '#63dfff40' },
 ];
-const LENS_RADIUS = 56;
+const LENS_RADIUS = 62;
 
 /** Sample the same coordinates from each clean plate, synchronizing the two lenses. */
 export function drawSynchronizedLoupe(context, art, point, lensIndex) {
@@ -49,17 +49,32 @@ export function drawSynchronizedLoupe(context, art, point, lensIndex) {
   context.restore();
   context.beginPath();
   context.arc(x, y, r, 0, Math.PI * 2);
-  context.lineWidth = 7;
+  context.lineWidth = 7.5;
   context.strokeStyle = '#33251e';
   context.stroke();
   const brass = context.createLinearGradient(x - r, y - r, x + r, y + r);
-  brass.addColorStop(0, '#fff3c8');
-  brass.addColorStop(.28, '#edbe72');
-  brass.addColorStop(.6, '#8c542e');
-  brass.addColorStop(.84, '#ffdc97');
+  brass.addColorStop(0, '#fff5d0');
+  brass.addColorStop(.28, '#f0c276');
+  brass.addColorStop(.58, '#8c542e');
+  brass.addColorStop(.82, '#ffe09c');
   brass.addColorStop(1, '#754e32');
-  context.lineWidth = 4;
+  context.lineWidth = 4.2;
   context.strokeStyle = brass;
+  context.stroke();
+  context.beginPath();
+  context.arc(x, y, r - 3.6, -2.5, -1.2);
+  context.lineWidth = 1.4;
+  context.strokeStyle = '#fffce6bb';
+  context.stroke();
+  context.beginPath();
+  for (let tick = 0; tick < 24; tick++) {
+    const a = tick * Math.PI / 12;
+    const inner = r - (tick % 3 === 0 ? 5.5 : 3.2);
+    context.moveTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
+    context.lineTo(x + Math.cos(a) * (r + 1.2), y + Math.sin(a) * (r + 1.2));
+  }
+  context.lineWidth = 1.1;
+  context.strokeStyle = '#2d2018cc';
   context.stroke();
 }
 

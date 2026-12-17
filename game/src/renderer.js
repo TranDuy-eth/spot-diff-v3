@@ -7,7 +7,10 @@ import { drawAfterimageShutter } from './afterimage-shutter.js';
 /** Render a deterministic plate from a world illustration and the selected changes. */
 export function paintIllustratedPlate(canvas, world, differences = [], texture = true) {
   const context = canvas.getContext('2d');
-  context.clearRect(0, 0, PLATE_WIDTH, PLATE_HEIGHT);
+  const scale = canvas.width / PLATE_WIDTH;
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.setTransform(scale, 0, 0, scale, 0, 0);
   const brush = createSceneBrush(context);
   const active = new Set(differences.map(({ id }) => id));
   world.paint(brush, id => active.has(id));
@@ -28,7 +31,9 @@ export function createPlateRenderer(plates, reducedMotion) {
 
   function renderFeedback(hunt, inspection) {
     views.forEach(({ art, effects }, side) => {
-      effects.clearRect(0, 0, PLATE_WIDTH, PLATE_HEIGHT);
+      effects.setTransform(1, 0, 0, 1, 0, 0);
+      effects.clearRect(0, 0, effects.canvas.width, effects.canvas.height);
+      effects.setTransform(2, 0, 0, 2, 0, 0);
       const exposing = drawAfterimageShutter(effects, views[1 - side].art, hunt, reducedMotion);
       drawHintSector(effects, hunt.hint, hunt.age);
       if (!reducedMotion) drawFindBurst(effects, hunt.lastFind, hunt.age);

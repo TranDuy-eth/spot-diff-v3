@@ -96,20 +96,20 @@ export function createHuntHud(document, worlds, actions) {
 
   function reportHunt(hunt, outcome) {
     if (hunt.phase === 'expired') {
-      announce('TIME UP', `Found ${hunt.found.size} of ${hunt.differences.length}. Press R to try this set again.`, 'miss');
+      announce('Time up', `Found ${hunt.found.size} of ${hunt.differences.length}. Press R to try this set again.`, 'miss');
     } else if (outcome?.type === 'clear') {
-      announce('CASE VERDICT', `${hunt.verdict} pattern sealed · +${hunt.clearBonus} time bonus`, 'seal');
+      announce('Case verdict', `${hunt.verdict} pattern sealed · +${hunt.clearBonus} time bonus`, 'seal');
     } else if (outcome?.type === 'miss') {
-      announce('TIME PENALTY', 'No difference here. −4 seconds and streak reset.', 'miss');
+      announce('Time penalty', 'No difference here. −4 seconds and streak reset.', 'miss');
     } else if (outcome?.type === 'find') {
       const { detail, label } = outcome.find;
-      announce(label.toUpperCase(), `${detail} matched on both plates.${outcome.earnedHint ? ' +1 hint earned.' : ''}`);
+      announce(label, `${detail} matched on both plates.${outcome.earnedHint ? ' +1 hint earned.' : ''}`);
     } else if (outcome?.type === 'hint') {
-      announce('QUADRANT HINT', describeHintSector(hunt.hint).label, 'hint');
+      announce('Quadrant hint', describeHintSector(hunt.hint).label, 'hint');
     } else if (outcome?.type === 'duplicate') {
-      announce('ALREADY LOGGED', 'That difference is already marked on both plates.');
+      announce('Already logged', 'That difference is already marked on both plates.');
     } else {
-      announce('FIELD NOTE', 'Inspect a difference on either plate to start.');
+      announce('Field note', 'Inspect a difference on either plate to start.');
     }
   }
 
@@ -125,11 +125,11 @@ export function createHuntHud(document, worlds, actions) {
     if (lastReadout === key) return;
     lastReadout = key;
     labels.remaining.textContent = total - found;
-    labels.found.textContent = `FOUND ${found} / ${total}`;
+    labels.found.textContent = `Found ${found} / ${total}`;
     [...labels.tally.children].forEach((pip, index) => pip.classList.toggle('filled', index < found));
     labels.time.textContent = time;
     labels.score.textContent = String(hunt.score).padStart(4, '0');
-    labels.streak.textContent = `×${getStreakMultiplier(hunt.streak)} STREAK`;
+    labels.streak.textContent = `×${getStreakMultiplier(hunt.streak)} Streak`;
     labels.charges.textContent = hunt.hints;
     labels.hint.disabled = !hunt.hints || hintOpen || hunt.phase === 'expired' || hunt.phase === 'cleared';
     labels.zoom.setAttribute('aria-pressed', String(zoom));
@@ -148,7 +148,7 @@ export function createHuntHud(document, worlds, actions) {
     desk.dataset.pressure = getPressureLevel(hunt.time);
     drawCountdownDial(labels.dial, Math.ceil(hunt.time), hunt.duration);
     if (!hintOpen && dispatch.dataset.tone === 'hint') {
-      announce('FIELD NOTE', 'Search either plate. Each miss costs four seconds.');
+      announce('Field note', 'Search either plate. Each miss costs four seconds.');
     }
   }
 
